@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>The Abyss Clan - Manifest</title>
+    <style>
+        :root {
+            --bg-black: #000000;
+            --dark-metal: #121214;
+            --border-iron: #2d2d30;
+            --purple-glow: #8a2be2;
+            --purple-dark: #3b0066;
+            --crimson-glow: #ff003c;
+            --crimson-dark: #660014;
+            --gold-glow: #ffaa00;
+            --gold-dark: #553300;
+            --text-main: #ffffff;
+            --text-muted: #88888b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-black);
+            color: var(--text-main);
+            padding-bottom: 80px;
+            overflow-x: hidden;
+        }
+
+        /* App Containers */
+        .app-header {
+            background: linear-gradient(180deg, rgba(20,0,40,0.6) 0%, rgba(0,0,0,1) 100%);
+            border-bottom: 2px solid var(--border-iron);
+            padding: 20px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .app-header h1 {
+            font-size: 22px;
+            font-weight: 900;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            text-shadow: 0 0 10px var(--purple-glow);
+        }
+
+        .tab-content {
+            display: none;
+            padding: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Reusable UI Components */
+        .card {
+            background-color: var(--dark-metal);
+            border: 1px solid var(--border-iron);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+        }
+
+        .card.gold::before { background: var(--gold-glow); box-shadow: 0 0 10px var(--gold-glow); }
+        .card.purple::before { background: var(--purple-glow); box-shadow: 0 0 10px var(--purple-glow); }
+        .card.crimson::before { background: var(--crimson-glow); box-shadow: 0 0 10px var(--crimson-glow); }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .slot-counter {
+            font-size: 13px;
+            background: rgba(255,255,255,0.05);
+            padding: 4px 8px;
+            border-radius: 6px;
+            border: 1px solid var(--border-iron);
+        }
+
+        /* Forms & Inputs */
+        .instruction-box {
+            background: rgba(138, 43, 226, 0.05);
+            border-left: 4px solid var(--purple-glow);
+            padding: 15px;
+            border-radius: 4px;
+            font-size: 14px;
+            line-height: 1.5;
+            color: #dcdcdc;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .form-input {
+            width: 100%;
+            background-color: var(--bg-black);
+            border: 1px solid var(--border-iron);
+            color: var(--text-main);
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+            transition: border 0.2s;
+        }
+
+        .form-input:focus {
+            border-color: var(--purple-glow);
+        }
+
+        .btn-action {
+            width: 100%;
+            background: linear-gradient(90deg, var(--purple-dark) 0%, var(--crimson-dark) 100%);
+            border: 1px solid var(--purple-glow);
+            color: var(--text-main);
+            padding: 14px;
+            border-radius: 8px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(138, 43, 226, 0.3);
+            transition: transform 0.1s;
+        }
+
+        .btn-action:active {
+            transform: scale(0.98);
+        }
+
+        /* Roster Grid Framework */
+        .grid-header {
+            font-size: 16px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 25px 0 12px 0;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--border-iron);
+        }
+        .grid-header.assassin { color: var(--purple-glow); }
+        .grid-header.destroyer { color: var(--crimson-glow); }
+
+        .member-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .grid-slot {
+            background-color: var(--dark-metal);
+            border: 1px solid var(--border-iron);
+            border-radius: 6px;
+            padding: 10px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+        }
+
+        .slot-num {
+            color: var(--text-muted);
+            margin-right: 8px;
+            font-weight: bold;
+            font-family: monospace;
+        }
+
+        .slot-name {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .slot-name.filled {
+            color: #fff;
+            font-weight: 600;
+            text-shadow: 0 0 5px rgba(255,255,255,0.5);
+        }
+
+        /* Operational Manual System */
+        .sub-rank-list {
+            margin-top: 10px;
+            padding-left: 15px;
+        }
+        .sub-rank-list li {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+        .sub-rank-list strong {
+            color: var(--text-main);
+        }
+
+        /* Admin Portal Security */
+        .secure-lock {
+            text-align: center;
+            padding: 40px 10px;
+        }
+        .secure-lock p {
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+        .log-container {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .log-entry {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--border-iron);
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+        .log-entry strong { color: var(--purple-glow); }
+        .log-entry span { color: var(--crimson-glow); }
+
+        /* Floating Fixed Bottom Navigation Bar */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 65px;
+            background-color: #050507;
+            border-top: 2px solid var(--border-iron);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 1000;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            width: 25%;
+            height: 100%;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .nav-item.active {
+            color: var(--purple-glow);
+        }
+        .nav-item:nth-child(4).active {
+            color: var(--crimson-glow);
+        }
+
+        .nav-icon {
+            font-size: 18px;
+            margin-bottom: 4px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5deg); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="app-header">
+        <h1>Abyss Clan</h1>
+    </header>
+
+    <main id="recruiting" class="tab-content active">
+        <div class="instruction-box">
+            When you successfully recruit a player into the clan and they send their request, type their exact Roblox username into the box below. Then, you MUST put your own name into the recruiter box so the system logs who brought them in. Click Send. The owner will see this directly on the custom Owner View panel page.
+        </div>
+        <div class="card purple">
+            <div class="card-title">Intake Protocol</div>
+            <form id="recruitForm" onsubmit="submitRecruit(event)">
+                <div class="form-group">
+                    <label>Prospect Roblox Username</label>
+                    <input type="text" id="prospectName" class="form-input" placeholder="Enter target username..." required>
+                </div>
+                <div class="form-group">
+                    <label>Targeted Path Assignment</label>
+                    <select id="pathSelection" class="form-input" required>
+                        <option value="Assassin">Assassin (Death Branch)</option>
+                        <option value="Destroyer">Destroyer (Destruction Branch)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Your Identity (Recruiter Name)</label>
+                    <input type="text" id="recruiterName" class="form-input" placeholder="Enter your username..." required>
+                </div>
+                <button type="submit" class="btn-action">Send Request</button>
+            </form>
+        </div>
+    </main>
+
+    <main id="hierarchy" class="tab-content">
+        <div class="card gold">
+            <div class="card-title">Imperial Core</div>
+            <div class="sub-rank-list">
+                <div style="display:flex; justify-content:space-between; margin-bottom: 8px;">
+                    <span>👑 Emperor</span> <span class="slot-counter" id="count-emperor">0 / 1 Slot</span>
+                </div>
+                <div style="display:flex; justify-content:space-between;">
+                    <span>🛡️ Overlord</span> <span class="slot-counter" id="count-overlord">0 / 1 Slot</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card purple">
+            <div class="card-title">Death Core</div>
+            <div class="sub-rank-list">
+                <div style="display:flex; justify-content:space-between; margin-bottom: 8px;">
+                    <span>🔮 Monarch of Death</span> <span class="slot-counter" id="count-monarch-death">0 / 1 Slot</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; margin-bottom: 8px;">
+                    <span>👁️ Phantoms (Revenants)</span> <span class="slot-counter" id="count-phantoms">0 / 10 Slots</span>
+                </div>
+                <div style="display:flex; justify-content:space-between;">
+                    <span>🌌 Harbingers of Darkness</span> <span class="slot-counter" id="count-harbinger-dark">0 / 20 Slots</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card crimson">
+            <div class="card-title">Destruction Core</div>
+            <div class="sub-rank-list">
+                <div style="display:flex; justify-content:space-between; margin-bottom: 8px;">
+                    <span>🌋 Monarch of Destruction</span> <span class="slot-counter" id="count-monarch-dest">0 / 1 Slot</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; margin-bottom: 8px;">
+                    <span>🔨 Reapers (Hellions)</span> <span class="slot-counter" id="count-reapers">0 / 8 Slots</span>
+                </div>
+                <div style="display:flex; justify-content:space-between;">
+                    <span>💥 Harbingers of Ruin</span> <span class="slot-counter" id="count-harbinger-ruin">0 / 20 Slots</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid-header assassin">Assassin Fleet Roster</div>
+        <div id="assassinGrid" class="member-grid"></div>
+
+        <div class="grid-header destroyer">Destroyer Battalion Roster</div>
+        <div id="destroyerGrid" class="member-grid"></div>
+    </main>
+
+    <main id="manual" class="tab-content">
+        <div class="card purple">
+            <div class="card-title">The Death Branch</div>
+            <p style="font-size: 14px; line-height: 1.6; color: #dcdcdc;">
+                Governed directly under the absolute surveillance of the <strong>Monarch of Death</strong>. This segment specializes entirely in deep shadows, flawless stealth infiltration operations, and high-velocity kinetic evasion. 
+            </p>
+            <ul class="sub-rank-list" style="margin-top: 12px;">
+                <li>• <strong>Phantoms / Revenants:</strong> 10-slot elite striking deployment force.</li>
+                <li>• <strong>Harbingers of Darkness:</strong> 20-slot auxiliary tracking units.</li>
+                <li>• <strong>Assassins:</strong> Standard frontline stealth operators.</li>
+            </ul>
+        </div>
+
+        <div class="card crimson">
+            <div class="card-title">The Destruction Branch</div>
+            <p style="font-size: 14px; line-height: 1.6; color: #dcdcdc;">
+                Governed under the unrelenting pressure of the <strong>Monarch of Destruction</strong>. This division prioritizes crushing standard frontline defense parameters, shattering strategic control coordinates, and managing raw area denial via heavy mace structures.
+            </p>
+            <ul class="sub-rank-list" style="margin-top: 12px;">
+                <li>• <strong>Reapers / Hellions:</strong> 8-slot heavy weapon force wielding execution maces.</li>
+                <li>• <strong>Harbingers of Ruin:</strong> 20-slot secondary detonation squads.</li>
+                <li>• <strong>Destroyers:</strong> Standard shock-troop vanguard.</li>
+            </ul>
+        </div>
+
+        <div class="card gold">
+            <div class="card-title">Imperial Mandates</div>
+            <p style="font-size: 13px; line-height: 1.6; color: #dcdcdc; margin-bottom: 8px;">
+                1. All incoming prospect files must explicitly state their operational choice pathway (Assassin or Destroyer) immediately upon processing request loops.
+            </p>
+            <p style="font-size: 13px; line-height: 1.6; color: #dcdcdc;">
+                2. Direct dictations and mandates delivered by the <strong>Overlord</strong> (acting uniformly as both the Right Hand Man and Left Hand Man) carry unmitigated administrative authority second only to the Emperor.
+            </p>
+        </div>
+    </main>
+
+    <main id="admin" class="tab-content">
+        <div id="adminAuth" class="secure-lock">
+            <div class="card crimson" style="max-width: 340px; margin: 0 auto;">
+                <div class="card-title" style="justify-content: center;">Security Interface</div>
+                <p>Enter Master System Key</p>
+                <div class="form-group">
+                    <input type="password" id="adminKey" class="form-input" style="text-align: center;" placeholder="••••••••">
+                </div>
+                <button type="button" class="btn-action" onclick="authenticateAdmin()">Unlock Access</button>
+            </div>
+        </div>
+
+        <div id="adminDashboard" class="card purple" style="display: none;">
+            <div class="card-title" style="border-bottom: 1px solid var(--border-iron); padding-bottom: 10px;">
+                <span>Recruitment Logs</span>
+                <button onclick="clearSystemLogs()" style="background:none; border:none; color:var(--crimson-glow); font-size:11px; font-weight:bold; cursor:pointer;">WIPE LOGS</button>
+            </div>
+            <div id="logOutput" class="log-container">
+                </div>
+        </div>
+    </main>
+
+    <nav class="bottom-nav">
+        <button class="nav-item active" onclick="switchTab('recruiting')">
+            <span class="nav-icon">📥</span>
+            <span>Recruit</span>
+        </button>
+        <button class="nav-item" onclick="switchTab('hierarchy')">
+            <span class="nav-icon">📊</span>
+            <span>Roster</span>
+        </button>
+        <button class="nav-item" onclick="switchTab('manual')">
+            <span class="nav-icon">📜</span>
+            <span>Manual</span>
+        </button>
+        <button class="nav-item" onclick="switchTab('admin')">
+            <span class="nav-icon">🚨</span>
+            <span>Admin</span>
+        </button>
+    </nav>
+
+    <script src="script.js"></script>
+</body>
+</html>
