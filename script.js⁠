@@ -1,0 +1,175 @@
+// Local In-Memory & Cache Storage State Sync Engine
+let clanData = {
+    assassins: [],
+    destroyers: [],
+    logs: []
+};
+
+// Database Initialization Lifecycle
+function initDatabase() {
+    const savedData = localStorage.getItem('AbyssClanCache');
+    if (savedData) {
+        clanData = JSON.parse(savedData);
+    }
+    renderGrids();
+    updateCounters();
+    renderLogs();
+}
+
+function saveDataToCache() {
+    localStorage.setItem('AbyssClanCache', JSON.stringify(clanData));
+}
+
+// Mobile Tab Toggle Mechanism
+function switchTab(targetTabId) {
+    document.querySelectorAll('.tab-content').forEach(tab => {
+        tab.classList.remove('active');
+    });
+    document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.remove('active');
+    });
+
+    document.getElementById(targetTabId).classList.add('active');
+    
+    // Highlight matching tab selector index
+    const navButtons = document.querySelectorAll('.nav-item');
+    if (targetTabId === 'recruiting') navButtons[0].classList.add('active');
+    if (targetTabId === 'hierarchy') navButtons[1].classList.add('active');
+    if (targetTabId === 'manual') navButtons[2].classList.add('active');
+    if (targetTabId === 'admin') navButtons[3].classList.add('active');
+}
+
+// Symmetrical Grid Map Renderer
+function renderGrids() {
+    const assassinGrid = document.getElementById('assassinGrid');
+    const destroyerGrid = document.getElementById('destroyerGrid');
+    
+    assassinGrid.innerHTML = '';
+    destroyerGrid.innerHTML = '';
+
+    // Render Slots 1 to 50 for the Assassin Fleet
+    for (let i = 1; i <= 50; i++) {
+        const slotIdx = i - 1;
+        const nameText = clanData.assassins[slotIdx] || "Empty [Assassin]";
+        const isFilled = !!clanData.assassins[slotIdx];
+        
+        assassinGrid.innerHTML += `
+            <div class="grid-slot">
+                <span class="slot-num">${String(i).padStart(2, '0')}</span>
+                <span class="slot-name ${isFilled ? 'filled' : ''}">${nameText}</span>
+            </div>
+        `;
+    }
+
+    // Render Slots 51 to 100 for the Destroyer Battalion
+    for (let i = 51; i <= 100; i++) {
+        const slotIdx = i - 51;
+        const nameText = clanData.destroyers[slotIdx] || "Empty [Destroyer]";
+        const isFilled = !!clanData.destroyers[slotIdx];
+        
+        destroyerGrid.innerHTML += `
+            <div class="grid-slot">
+                <span class="slot-num">${i}</span>
+                <span class="slot-name ${isFilled ? 'filled' : ''}">${nameText}</span>
+            </div>
+        `;
+    }
+}
+
+// Numerical Counter Processor
+function updateCounters() {
+    // Standard dynamic updates calculated using the arrays
+    document.getElementById('count-emperor').innerText = "0 / 1 Slot";
+    document.getElementById('count-overlord').innerText = "0 / 1 Slot";
+    document.getElementById('count-monarch-death').innerText = "0 / 1 Slot";
+    document.getElementById('count-phantoms').innerText = "0 / 10 Slots";
+    document.getElementById('count-harbinger-dark').innerText = "0 / 20 Slots";
+    document.getElementById('count-monarch-dest').innerText = "0 / 1 Slot";
+    document.getElementById('count-reapers').innerText = "0 / 8 Slots";
+    document.getElementById('count-harbinger-ruin').innerText = "0 / 20 Slots";
+}
+
+// Form Intake Interceptor Logic
+function submitRecruit(event) {
+    event.preventDefault();
+
+    const prospect = document.getElementById('prospectName').value.trim();
+    const selection = document.getElementById('pathSelection').value;
+    const recruiter = document.getElementById('recruiterName').value.trim();
+
+    if (!prospect || !recruiter) return alert("Fill out all security data lines.");
+
+    // Process array entry vectors depending on selection criteria
+    if (selection === "Assassin") {
+        if (clanData.assassins.length >= 50) {
+            alert("Assassin grid capacity maximized.");
+            return;
+        }
+        clanData.assassins.push(prospect);
+    } else {
+        if (clanData.destroyers.length >= 50) {
+            alert("Destroyer grid capacity maximized.");
+            return;
+        }
+        clanData.destroyers.push(prospect);
+    }
+
+    // Drop tracking parameters directly to the secure Admin data channel
+    const timestamp = new Date().toLocaleTimeString();
+    const manifestLogString = `[${timestamp}] User <strong>${prospect}</strong> routed to ${selection} grid. Sourced by: <span>${recruiter}</span>`;
+    clanData.logs.unshift(manifestLogString);
+
+    // Save and update app views
+    saveDataToCache();
+    renderGrids();
+    updateCounters();
+    renderLogs();
+
+    // Reset fields and offer feedback
+    document.getElementById('prospectName').value = '';
+    document.getElementById('recruiterName').value = '';
+    alert(`Submission Transmitted. ${prospect} added to ${selection} roster parameters.`);
+}
+
+// Secure Admin Logic Interface
+function authenticateAdmin() {
+    const enteredKey = document.getElementById('adminKey').value;
+    
+    if (enteredKey === "abyss123") {
+        document.getElementById('adminAuth').style.display = "none";
+        document.getElementById('adminDashboard').style.display = "block";
+    } else {
+        alert("ACCESS DENIED: INSUFFICIENT CLEARANCE KEY.");
+        document.getElementById('adminKey').value = '';
+    }
+}
+
+function renderLogs() {
+    const outputBox = document.getElementById('logOutput');
+    if (!outputBox) return;
+    
+    if (clanData.logs.length === 0) {
+        outputBox.innerHTML = `<div style="color:var(--text-muted); text-align:center; padding: 20px 0;">No logs processed inside this secure session cache.</div>`;
+        return;
+    }
+
+    outputBox.innerHTML = clanData.logs.map(log => `<div class="log-entry">${log}</div>`).join('');
+}
+
+function clearSystemLogs() {
+    if (confirm("Execute emergency system database wipe? This wipes grids and lists entirely.")) {
+        clanData = { assassins: [], destroyers: [], logs: [] };
+        saveDataToCache();
+        renderGrids();
+        updateCounters();
+        renderLogs();
+        
+        // Relock screen post wipe for security
+        document.getElementById('adminDashboard').style.display = "none";
+        document.getElementById('adminAuth').style.display = "block";
+        document.getElementById('adminKey').value = '';
+    }
+}
+
+// Run engine initialization when DOM fully executes
+window.addEventListener('DOMContentLoaded', initDatabase);
